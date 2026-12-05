@@ -1,0 +1,2 @@
+﻿voluntario,intervencion,tecnica,modo,completo,inicio_s,fin_s,dur_antes_s,dur_tecnica_s,dur_despues_s,fc_antes,fc_durante,fc_despues,delta_fc_%,rmssd_antes,rmssd_durante,rmssd_despues,delta_rmssd_%,gsr_antes,gsr_durante,gsr_despues,delta_gsr_%,guia_visual
+RIP01,1,Respiración lenta guiada,protocolo estandarizado 5/5/5 min,si,614.3,914.3,300.0,300.0,300.0,82.4,79.8,84.5,2.5,42.3,39.3,33.8,-20.2,1006.1,1049.2,1011.4,0.5,inhala 4 s · exhala 6 s (6.0 resp/min)

@@ -1,0 +1,111 @@
+SOMA - Cambios de la versión 0.5 respecto a la 0.4 (22/11/2026)
+==============================================================
+
+1. GSR: se integra el sistema nuevo que funcionó con la HealthyPi 5
+---------------------------------------------------------------------
+Firmware (firmware\SOMA_ECG_GSR\SOMA_ECG_GSR.ino):
+  - Dirección I2C del tinyGSR: 0x49, comprobada el 25/11/2026 escaneando el
+    bus Qwiic: al desconectar el tinyGSR desaparece 0x49 (0x36 y 0x60 son
+    chips de la placa). Es la misma dirección de tinygsr.h, el código que
+    funcionó. La v0.4 también usaba 0x49: lo que cambia es el resto.
+  - El convertidor del tinyGSR (TLA2022) se configura directamente, igual
+    que en tinygsr.h: escala ±4,096 V, modo continuo, 128 lecturas/s
+    (0x0203). La v0.4 usaba ±2,048 V a través de la librería del tinyGSR.
+    Con ±2,048 V la lectura sin contacto (~1700-1800 mV) quedaba muy cerca
+    del límite del convertidor.
+  - Ya no se usa la librería del tinyGSR (una dependencia menos).
+  - Se mantiene de la v0.4: lectura cada 4 ms, envío del promedio de 100 ms
+    (anula 50/60 Hz), reintento si se desconecta y reconfiguración si el
+    sensor se reinicia. Ahora el promedio se envía en mV (1 cuenta = 2 mV).
+  - De tinygsr.h NO se copiaron las funciones con delay() (bloqueaban ~64 ms
+    cada lectura y habrían hecho perder muestras de ECG) ni la calibración
+    dentro de la placa: la placa envía el voltaje CRUDO y la calibración la
+    hace SOMA en la laptop (regla: datos crudos al disco).
+  Por qué ahora funciona con la laptop a batería: la v0.4 leía con la
+  librería del tinyGSR con menos rango (±2,048 V). El sistema nuevo (±4,096 V) es
+  el que respondió en las pruebas. La causa física exacta no se aisló; la
+  lista de PRUEBAS.txt la confirma con la placa.
+
+Software:
+  - Nuevo soma\calibracion.py y botón "Calibrar GSR (electrodos sin tocar la
+    piel)": mide 10 s sin contacto, revisa que la lectura sea estable, no
+    saturada y no cero, y guarda la referencia en
+    Documentos\SOMA\calibracion_gsr.json. Antes había que escribir el valor
+    a mano en config.py.
+  - Umbral de contacto: 80 -> 8 u.r. (el valor de tinygsr.h que funcionó).
+    Con 80, muchas lecturas con los electrodos puestos se marcaban como
+    "sin contacto".
+  - Aviso de lectura saturada (≥ 4000 mV) en la tarjeta GSR.
+  - La tarjeta GSR dice "SIN calibrar" si nunca se calibró.
+  - Los mensajes informativos del firmware ("# tinyGSR conectado (0x49)",
+    "# tinyGSR desconectado...") se muestran en el panel derecho.
+  - El GSR sigue en unidades relativas (u.r.), nunca en µS.
+
+2. Modo demostración con GSR simulado
+-------------------------------------
+  - soma\dispositivo.py genera líneas "GSR:" 10 veces por segundo, como el
+    firmware: primeros 8 s sin contacto y luego un nivel que baja despacio
+    (relajación) con ruido. Permite probar tarjeta, gráfica, resumen, PDF y
+    la calibración sin la placa. Ajustes en config.py (GSR_DEMO_*).
+
+3. Reporte PDF
+--------------
+  - Nueva hoja final "Anexo: comparación de detectores de picos R":
+    latidos detectados, R-R válidos/excluidos, FC, RMSSD y SDNN con
+    Pan-Tompkins y con el umbral de la v0.3, y cuántos latidos coinciden.
+    También se guarda como comparacion_detectores.csv.
+    (Corrige lo pendiente: procesamiento.py decía que la comparación iba en
+    el informe y no estaba.)
+  - Anota la calibración del GSR usada en la sesión.
+  - Anota si se detectó el cargador conectado durante la sesión (exigencia 7).
+  - Muestra la versión de SOMA.
+
+4. Correcciones y coherencia
+----------------------------
+  - config.py: el comentario de FS ahora menciona SOMA_ECG_GSR (no
+    01_ECG_Plotter).
+  - La nota "SOMA no es un dispositivo de diagnóstico" es el mismo texto en
+    la ventana (encabezado), en el resumen y en todas las hojas del PDF
+    (config.AVISO_NO_DIAGNOSTICO).
+  - Unidades revisadas: FC en lpm, RMSSD/SDNN/R-R en ms, GSR en u.r.
+
+4b. Agregado el 25/11/2026 (tras la primera prueba con la placa)
+------------------------------------------------------------------
+  - Dirección del tinyGSR corregida a 0x49 (ver punto 1).
+  - El firmware, si no encuentra el tinyGSR, escribe cada 3 s qué
+    direcciones responden en el bus Qwiic (diagnóstico).
+  - Botón "⚑ Marcar evento": guarda el momento exacto y una descripción
+    opcional (ansiedad, emoción, movimiento, tos...). Se ve como línea
+    punteada numerada en la gráfica del GSR; en el PDF, en el tacograma y
+    el GSR más una hoja con la lista; y en eventos.csv. Motivo: en la
+    prueba del 25/11 los saltos del GSR coincidieron con momentos de
+    ansiedad; hay que poder distinguirlos de movimientos.
+
+4c. Guía de respiración para el paciente (25/11/2026)
+------------------------------------------------------
+  - Nuevo soma\guia.py y botón "Abrir guía para el paciente": ventana
+    aparte, sin datos fisiológicos, con un círculo que marca el ritmo
+    (inhala / mantén / exhala), la instrucción y la cuenta regresiva.
+  - Se sincroniza sola con la sesión (cuenta con las muestras de ECG):
+    técnica = guía activa; línea base y recuperación = "Respira con
+    normalidad"; al final, "Terminamos". Botón "Practicar" (1 min).
+  - Ritmos por técnica en config.GUIA_TECNICAS; el ritmo usado se anota
+    en el PDF y en resumen.csv (columna guia_visual).
+  - Motivo: en la prueba del 25/11 la técnica se hizo sin un ritmo claro
+    y la respuesta fue pequeña; con un ritmo guiado igual para todos los
+    voluntarios, las sesiones son comparables.
+  - Cambio de diseño: el paciente ahora ve una pantalla (solo la guía,
+    nunca sus datos, para no dar biorretroalimentación).
+
+5. Sin cambios (probado que sigue igual)
+----------------------------------------
+  Butterworth 0,5-40 Hz de fase cero, Pan-Tompkins, RMSSD en ventana de 60 s
+  cada 5 s, exclusión de R-R (±20 % de la mediana local, 300-2000 ms), modo
+  manual y protocolo 3/5/3 min, resumen antes/durante/después, CSV,
+  tacograma, voluntarios con códigos, modo demo del ECG y aviso del cargador.
+
+Archivos modificados: firmware\SOMA_ECG_GSR\SOMA_ECG_GSR.ino, soma\config.py,
+soma\sesion.py (eventos), soma\guia.py (nuevo),
+soma\procesamiento.py, soma\dispositivo.py, soma\sesion.py,
+soma\exportacion.py, soma\ventana.py, LEEME.txt.
+Archivos nuevos: soma\calibracion.py, CAMBIOS.txt, PRUEBAS.txt.

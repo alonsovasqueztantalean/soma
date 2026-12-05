@@ -1,0 +1,43 @@
+SOMA - Resumen de hallazgos (5 voluntarios, 26/11/2026)
+
+Calidad de señal:
+  V01: 13.6 min, 1048 latidos, R-R válidos protocolo 99.4 %, coincidencia PT-umbral 100.0 %, GSR 10.03 lect/s, contacto 100.0 %, saturado 0, batería Sí
+  V02: 16.3 min, 1213 latidos, R-R válidos protocolo 99.5 %, coincidencia PT-umbral 100.0 %, GSR 10.03 lect/s, contacto 100.0 %, saturado 0, batería Sí
+  V03: 16.2 min, 1167 latidos, R-R válidos protocolo 99.4 %, coincidencia PT-umbral 99.9 %, GSR 10.03 lect/s, contacto 100.0 %, saturado 0, batería Sí
+  V04: 16.4 min, 1224 latidos, R-R válidos protocolo 99.3 %, coincidencia PT-umbral 95.1 %, GSR 10.02 lect/s, contacto 100.0 %, saturado 0, batería Sí (cargador solo al inicio, antes del protocolo)
+  V05: 16.1 min, 1204 latidos, R-R válidos protocolo 99.5 %, coincidencia PT-umbral 100.0 %, GSR 10.03 lect/s, contacto 100.0 %, saturado 0, batería Sí (cargador solo al inicio, antes del protocolo)
+
+Oscilación R-R (frecuencia dominante, resp/min) y potencia 0,08-0,12 Hz:
+  V01: base 5.1 (26.3 %), técnica 6.0 (61.7 %), recup 3.3
+  V02: base 4.5 (5.6 %), técnica 6.0 (64.8 %), recup 3.3
+  V03: base 2.6 (11.5 %), técnica 6.0 (77.1 %), recup 14.3
+  V04: base 2.5 (14.5 %), técnica 6.0 (60.3 %), recup 5.3
+  V05: base 6.0 (29.0 %), técnica 5.3 (51.3 %), recup 3.5
+
+Indicadores (Δ% durante / después vs antes):
+  V01 (Reposo): FC 1.8/1.9, RMSSD 17.1/9.8, SDNN 145.8/68.6, GSR 0.7/-2.8
+  V02 (Reposo): FC 3.6/2.6, RMSSD 3.7/-2.9, SDNN 80.0/87.9, GSR 0.9/5.5
+  V03 (Ansiedad espontánea): FC 5.9/3.7, RMSSD -15.0/-19.3, SDNN 37.2/17.3, GSR -7.0/-15.5
+  V04 (Estrés inducido): FC 3.2/4.6, RMSSD 0.5/-26.5, SDNN 76.3/28.4, GSR 1.7/-1.7
+  V05 (Estrés inducido): FC 1.0/7.5, RMSSD -25.0/-42.4, SDNN 44.4/1.3, GSR -6.6/-7.0
+
+Descriptiva (media ± DE, n = 5):
+  FC durante vs antes: 3.1 ± 1.9 % [1.0, 5.9], en dirección de relajación 0/5
+  FC después vs antes: 4.1 ± 2.2 % [1.9, 7.5], en dirección de relajación 0/5
+  RMSSD durante vs antes: -3.7 ± 16.5 % [-25.0, 17.1], en dirección de relajación 3/5
+  RMSSD después vs antes: -16.3 ± 20.3 % [-42.4, 9.8], en dirección de relajación 1/5
+  SDNN durante vs antes: 76.7 ± 43.0 % [37.2, 145.8], en dirección de relajación 5/5
+  SDNN después vs antes: 40.7 ± 36.3 % [1.3, 87.9], en dirección de relajación 5/5
+  GSR durante vs antes: -2.1 ± 4.3 % [-7.0, 1.7], en dirección de relajación 2/5
+  GSR después vs antes: -4.3 ± 7.7 % [-15.5, 5.5], en dirección de relajación 4/5
+
+Respuesta a eventos (referencia al azar: ΔGSR p95 = 3.6 %, ΔFC p95 = 20.1 %, n = 1000):
+  Emocional (n=6): ΔGSR mediana 6.7 % (6/6 sobre p95), ΔFC mediana 7.7 % (0/6 sobre p95)
+  Físico (n=13): ΔGSR mediana 6.0 % (10/13 sobre p95), ΔFC mediana 13.5 % (1/13 sobre p95)
+
+SCR espontáneas en línea base:
+  V01 (Reposo): 0.3 /min, FC 76.7 lpm
+  V02 (Reposo): 0.0 /min, FC 72.8 lpm
+  V03 (Ansiedad espontánea): 1.7 /min, FC 68.6 lpm
+  V04 (Estrés inducido): 1.3 /min, FC 72.4 lpm
+  V05 (Estrés inducido): 1.0 /min, FC 73.6 lpm

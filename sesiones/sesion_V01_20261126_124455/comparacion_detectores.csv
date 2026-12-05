@@ -1,0 +1,4 @@
+﻿metodo,latidos,rr_validos,rr_excluidos,fc_lpm,rmssd_ms,sdnn_ms
+pan_tompkins,1048,1041,6,77.2,32.2,53.3
+umbral,1050,1041,8,77.2,32.2,53.3
+latidos_coincidentes_50ms,1048,,,,,

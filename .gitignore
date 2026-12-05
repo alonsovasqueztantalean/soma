@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+
+# Datos personales y archivos locales de SOMA (no subir)
+voluntarios.csv
+calibracion_gsr.json
+
+# Sesiones nuevas: agregar a mano solo las que tengan código anónimo
+sesiones/*
+!sesiones/sesion_V0[1-5]_*/
+!sesiones/sesion_SIM01_*/
+!sesiones/sesion_RIP0[12]_*/
+
+# Word / sistema
+~$*
+*.tmp
+Thumbs.db
+.DS_Store

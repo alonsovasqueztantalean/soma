@@ -1,0 +1,27 @@
+﻿evento,tiempo_s,tiempo_min,fase,descripcion
+1,135.9,2.27,registro,fc_30
+2,193.4,3.22,registro,fc_60
+3,298.8,4.98,registro,80
+4,413.6,6.89,registro,100
+5,517.1,8.62,registro,120
+6,612.0,10.20,registro,150
+7,701.5,11.69,registro,180
+8,789.8,13.16,registro,FIN ECG
+9,834.8,13.91,registro,AMP 0.25
+10,900.6,15.01,registro,AMP 0.5
+11,961.8,16.03,registro,AMP 1
+12,1020.5,17.01,registro,AMP 2
+13,1080.3,18.01,registro,AMP 5
+14,1131.9,18.86,registro,FIN AMPLITUD
+15,1658.1,27.64,registro,la desconect
+16,1720.8,28.68,registro,la desconect
+17,1765.4,29.42,registro,la reconectda
+18,1950.6,32.51,registro,la desconect
+19,1966.6,32.78,registro,la reconect
+20,2027.6,33.79,registro,la desconect
+21,2045.6,34.09,registro,la reconect
+22,2127.7,35.46,registro,fin prueba de electrodos
+23,2166.9,36.12,registro,fc 120
+24,2225.9,37.10,registro,fc 60
+25,2266.4,37.77,registro,fc 120
+26,2291.8,38.20,registro,fc 60

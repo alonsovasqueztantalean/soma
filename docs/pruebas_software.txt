@@ -1,0 +1,153 @@
+SOMA v0.5 - Informe de pruebas (22/11/2026)
+===========================================
+
+A. PRUEBAS HECHAS EN LA COMPUTADORA (sin la placa)
+--------------------------------------------------
+Python 3.14, Windows 11. Todas pasaron.
+
+A1. Código
+  - Todos los archivos .py compilan sin errores.
+
+A2. Procesamiento con el ECG de la demo (datos_demo\ecg_demo.csv, 140 s)
+  - Pan-Tompkins: 161 latidos, 159 R-R válidos, 1 excluido,
+    FC 69,5 lpm, RMSSD 34,9 ms, SDNN 40,8 ms.
+  - Umbral (v0.3): mismos valores; 161 de 161 latidos coinciden (±50 ms).
+    En un ECG limpio ambos métodos deben coincidir: correcto.
+
+A3. Calibración del GSR (soma\calibracion.py)
+  - Lectura estable (1780 ± 1 mV): aceptada, referencia 1780 mV.
+  - Lectura saturada (4094 mV): rechazada con mensaje.
+  - Lectura que varía 72 mV: rechazada ("no fue estable").
+  - Solo 10 lecturas: rechazada ("muy pocas lecturas").
+  - Lectura en 0 mV: rechazada ("parece reiniciado").
+  - Se guarda en el .json y se vuelve a leer al abrir SOMA.
+  - Nivel = referencia - voltaje; contacto si el nivel ≥ 8.
+
+A4. Sesión simulada (ECG de la demo + líneas "GSR:" simuladas)
+  - Las líneas "# ..." del firmware no se toman como datos.
+  - GSR a 10 lecturas/s; los primeros 8 s se marcan "sin contacto".
+  - Resumen (técnica 45-80 s): FC 70,0 / 67,9 / 69,9 lpm;
+    RMSSD 37,3 / 34,0 / 33,0 ms; GSR 70,2 / 65,8 / 66,2 u.r. (Δ -5,6 %).
+  - Se generan ecg.csv, rr.csv, gsr.csv, resumen.csv,
+    comparacion_detectores.csv, tacograma.png y reporte_SOMA.pdf (3 hojas:
+    resultados, GSR, anexo de detectores). Solo aparece el código V99.
+
+A5. Interfaz completa en modo demostración (automatizada, a 4x velocidad)
+  - Conectar demo -> tarjeta GSR "sin contacto" y aviso "revisar electrodos".
+  - Calibrar GSR -> cuenta regresiva, referencia 1780 mV guardada, texto
+    "GSR calibrado el ...".
+  - Con contacto: GSR ≈ 65 u.r. ("media 5 s"), FC y RMSSD normales.
+  - Protocolo 0,5/0,5/0,5 min: fases automáticas y resumen
+    (ΔFC -0,6 %, ΔRMSSD +23,2 %, ΔGSR -6,9 %; datos de demo, no reales).
+  - Exportar PDF y Finalizar sesión: carpeta completa + captura_interfaz.png.
+
+A6. NO probado todavía
+  - Firmware: no se compiló aquí (no hay Arduino en esta computadora).
+    Compilarlo en el Arduino IDE es el primer paso de la lista B.
+  - Todo lo que necesita la placa real (lista B).
+  - SOMA.exe con PyInstaller.
+
+
+A7. Botón "Marcar evento" (modo demo, 25/11/2026): 2 eventos marcados;
+    aparecen en la gráfica, en eventos.csv con su fase (técnica_1,
+    despues_1) y en el PDF (líneas + hoja con la lista). OK.
+
+A8. Guía de respiración (modo demo, protocolo 0,5/0,5/0,5 min, 25/11/2026):
+    capturas en cada fase: sin sesión, práctica (se corta al iniciar el
+    protocolo), línea base con cuenta regresiva, técnica cuadrada
+    (inhala / mantén el aire), recuperación y "Terminamos". Mindfulness
+    muestra frases. El ritmo queda en el PDF y en resumen.csv. OK.
+
+C. PRIMERA PRUEBA CON LA PLACA (25/11/2026, laptop a batería 74 %)
+-----------------------------------------------------------------
+  - B1-B3: el firmware compila y sube. Primero NO llegaba GSR: el escaneo
+    del bus mostró 0x36, 0x49 y 0x60; al desconectar el tinyGSR desaparece
+    0x49. Se cambió el firmware a 0x49 y llegan ECG (128/s) y GSR (10/s).
+  - B6: sin cargador durante toda la prueba. OK.
+  - B7: calibración sin contacto = 1900 mV. OK.
+  - B10: al despegar un electrodo GSR marca "sin contacto" (si el
+    electrodo suelto sigue tocando piel o ropa, sigue marcando). OK.
+  - B13-B15: protocolo 3/5/3 completo (sesion_V02_20261125_163030):
+    12,3 min sin cortes; 1158 latidos, 6 R-R excluidos; Pan-Tompkins y
+    umbral coinciden en 1156/1158. FC 94,9 / 92,5 / 93,4 lpm (-1,6 %),
+    RMSSD 10,4 / 13,6 / 11,5 ms (+10,4 %), GSR 343,5 / 307,5 / 307,5 u.r.
+    (-10,5 %). PDF completo con "Laptop a batería". OK.
+  Observaciones:
+  - El GSR bajó de ~420 a ~300 u.r. en los primeros 3 min: asentamiento
+    del electrodo. Desde ahora se esperan 5 min antes de iniciar.
+  - Los saltos bruscos del GSR coincidieron con momentos de ansiedad o
+    emoción del voluntario: posibles respuestas fásicas reales (la v1
+    sí parece captarlas). Por eso se agregó "Marcar evento".
+  Pendiente: B8-B9 con anotación formal, B11-B12, B16 (SOMA.exe).
+
+B. LISTA DE VERIFICACIÓN CON LA PLACA (la hace el grupo)
+--------------------------------------------------------
+Anotar en cada punto: OK / FALLA + lo que se vio. Laptop SIEMPRE a batería
+salvo donde se indique.
+
+Firmware
+[ ] B1. SOMA_ECG_GSR.ino compila en Arduino IDE sin errores.
+[ ] B2. Se sube con el truco de 1200 baudios (aparece RPI-RP2).
+[ ] B3. Monitor serie (115200): "# tinyGSR conectado (0x49)", líneas ECG:
+        seguidas y GSR: unas 10 por segundo. Cerrar el Monitor serie.
+
+Conexión y ECG
+[ ] B4. SOMA conecta en COM4 y dice "● HealthyPi conectado (COM4)".
+[ ] B5. ECG con electrodos: "● Señal ECG adecuada", FC razonable (50-100 lpm
+        en reposo), RMSSD aparece en < 60 s.
+
+GSR a batería (requisito crítico, exigencia 7)
+[ ] B6. Cargador DESCONECTADO: no aparece "⚠ Cargador conectado".
+[ ] B7. Calibrar GSR con electrodos al aire: calibración válida.
+        Anotar la referencia: ________ mV.
+[ ] B8. Electrodos en la palma: tarjeta GSR > 8 u.r. con "media 5 s".
+        Anotar el valor: ________ u.r.
+[ ] B9. El GSR CAMBIA a batería: respirar hondo 3 veces o hacer un cálculo
+        mental rápido -> el nivel sube en 2-5 s y luego vuelve a bajar.
+[ ] B10. Despegar un electrodo GSR -> "sin contacto" y aviso "revisar
+        electrodos" en menos de 1 s. Volver a pegarlo -> vuelve el número.
+[ ] B11. Desconectar el cable Qwiic con SOMA abierto -> "tinyGSR sin datos";
+        el ECG sigue sin cortes. Reconectar -> el GSR vuelve solo (≤ 3 s).
+[ ] B12. (Solo para comparar) Conectar el cargador 1 minuto: aparece el
+        aviso de cargador. Anotar si el GSR cambia de nivel. Desconectarlo.
+
+ECG + GSR simultáneos
+[ ] B13. Protocolo 3/5/3 min completo a batería: sin "Conexión perdida",
+        el resumen tiene FC, RMSSD y GSR en las tres columnas.
+[ ] B14. gsr.csv tiene unas 10 filas por segundo y ecg.csv 128 por segundo
+        (mirar la columna tiempo_s).
+[ ] B15. reporte_SOMA.pdf: dice "Laptop a batería...", la calibración usada
+        y tiene el anexo de detectores.
+
+Opcional
+[ ] B16. Crear SOMA.exe (LEEME, último paso) y abrir el modo demostración.
+
+
+D. LIMITACIÓN ENCONTRADA: GSR Y ECG COMPARTEN TIERRA (26/11/2026)
+------------------------------------------------------------------
+Prueba (SOMA abierto, electrodos GSR nuevos en la palma):
+  1. Solo GSR en la palma ........................ nivel ~19 u.r.
+  2. + electrodos ECG conectados a la HealthyPi .. nivel ~1280 u.r. (oscila)
+  3. Se desconecta solo el cable del ECG ......... nivel ~20 u.r.
+  (Lectura directa del puerto, sin electrodos: aire ~1896 mV; dedos en los
+  broches ~1884 mV. El sensor funciona.)
+Interpretación: el tinyGSR y la HealthyPi comparten tierra (cable Qwiic).
+Con el ECG puesto, la corriente del GSR entra por la palma, cruza el cuerpo
+y sale por los electrodos del ECG; ya no se mide solo entre los dos
+electrodos de la palma.
+Consecuencias:
+  - El GSR sigue respondiendo a la activación simpática (la corriente entra
+    por la palma), pero los valores absolutos dependen también de los
+    electrodos del ECG: NO se comparan entre personas; solo se usa el
+    cambio dentro de cada sesión (Δ%).
+  - Con el ECG puesto, la detección de "electrodo suelto" del GSR no es
+    confiable (un solo electrodo en la palma ya cierra el circuito).
+  - Circula una corriente continua pequeña por el torso; su valor no se
+    midió (falta el esquema del tinyGSR). Consultado/por consultar con el
+    profesor.
+  - Hipótesis (no comprobada): el problema de la v0.4 con el cargador era el
+    mismo fenómeno, con el cargador como camino a tierra.
+Decisión del grupo: seguir midiendo así, SIEMPRE con el ECG conectado, y
+reportarlo como limitación. Mejora futura: aislar el GSR (aislador I2C +
+fuente aislada entre la HealthyPi y el tinyGSR).
+

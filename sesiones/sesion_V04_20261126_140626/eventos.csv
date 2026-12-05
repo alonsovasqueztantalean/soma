@@ -1,0 +1,5 @@
+﻿evento,tiempo_s,tiempo_min,fase,descripcion
+1,50.0,0.83,registro,respiracion
+2,165.5,2.76,registro,mov
+3,609.3,10.15,tecnica_1,fin estres
+4,898.6,14.98,despues_1,mov

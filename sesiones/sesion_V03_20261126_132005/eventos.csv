@@ -1,0 +1,8 @@
+﻿evento,tiempo_s,tiempo_min,fase,descripcion
+1,55.1,0.92,registro,evento
+2,75.7,1.26,registro,prueba respiración profunda
+3,189.0,3.15,registro,nerviosismo
+4,281.6,4.69,registro,movimiento
+5,334.1,5.57,antes_1,ansiedad y movimiento
+6,464.8,7.75,antes_1,estrés
+7,948.4,15.81,despues_1,movimiento

@@ -1,0 +1,10 @@
+# Librerias necesarias para ejecutar SOMA
+# Instalar con:  python -m pip install -r requirements.txt
+numpy>=2.0
+scipy>=1.11
+matplotlib>=3.8
+pyserial>=3.5
+psutil>=5.9
+
+# Solo para crear SOMA.exe (opcional, ver LEEME.txt):
+# pyinstaller

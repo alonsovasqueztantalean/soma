@@ -1,0 +1,266 @@
+SOMA - Monitoreo de respuesta autonómica (versión 0.5, 22/11/2026)
+=================================================================
+Proyecto de Instrumentación Biomédica (UPCH, Grupo 1). SOMA muestra el ECG,
+la frecuencia cardíaca (FC), la HRV (RMSSD) y el GSR (actividad
+electrodérmica) durante una técnica de relajación.
+
+SOMA NO es un dispositivo de diagnóstico: da información complementaria al
+criterio clínico del psicólogo.
+
+Contenido de esta carpeta
+-------------------------
+  main.py                      -> abre SOMA
+  requirements.txt             -> lista de librerías de Python
+  firmware\SOMA_ECG_GSR\       -> programa para la placa HealthyPi 5
+  datos_demo\ecg_demo.csv      -> ECG grabado para el modo demostración
+  soma\                        -> código de la aplicación (config.py = ajustes)
+  LEEME.txt                    -> este archivo
+  CAMBIOS.txt                  -> qué cambió respecto a la versión 0.4
+  PRUEBAS.txt                  -> pruebas hechas y lista de verificación con la placa
+
+
+=====================================================================
+PASO 1. INSTALAR PYTHON Y LAS LIBRERÍAS (solo la primera vez)
+=====================================================================
+1. Descargar Python 3.11 o más reciente desde https://www.python.org/downloads/
+   En el instalador, MARCAR la casilla "Add python.exe to PATH" y luego
+   "Install Now".
+
+2. Abrir esta carpeta (Documentos\SOMA) en el Explorador de archivos.
+   Hacer clic en la barra de dirección (arriba, donde dice la ruta), borrar,
+   escribir   cmd   y presionar Enter. Se abre una ventana negra.
+
+3. En la ventana negra escribir:
+
+       python -m pip install -r requirements.txt
+
+   y presionar Enter. Esperar a que termine (salen varias líneas y al final
+   "Successfully installed ..."). Si dice "python no se reconoce...", Python
+   se instaló sin marcar "Add python.exe to PATH": reinstalarlo marcándola.
+
+
+=====================================================================
+PASO 2. CARGAR EL PROGRAMA EN LA HEALTHYPI 5 (solo si cambió el firmware)
+=====================================================================
+La versión 0.5 trae un firmware NUEVO (GSR en la dirección 0x49, escala ±4,096 V). Hay que
+cargarlo una vez.
+
+2.1 Preparar Arduino IDE (solo la primera vez)
+   - Archivo > Preferencias > "Gestor de URLs adicionales de tarjetas", pegar:
+       https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json
+   - Herramientas > Placa > Gestor de tarjetas: buscar "Raspberry Pi Pico/RP2040"
+     (de Earle F. Philhower) e instalar.
+   - Herramientas > Administrar bibliotecas: instalar "ProtoCentral HealthyPi 5"
+     y "ProtoCentral MAX30001". (La librería del tinyGSR ya NO hace falta.)
+
+2.2 Abrir el programa
+   - En Arduino IDE: Archivo > Abrir > Documentos\SOMA\firmware\SOMA_ECG_GSR\
+     SOMA_ECG_GSR.ino
+   - Herramientas > Placa > Raspberry Pi RP2040 Boards > "Raspberry Pi Pico".
+
+2.3 Poner la placa en modo de carga (el botón BOOTSEL de esta placa falla)
+   - Conectar el cable USB al puerto marcado "RP2040 USB" (no al del ESP32).
+   - CERRAR Arduino IDE (y SOMA, y OpenView si estuviera abierto).
+   - Abrir PowerShell: tecla Windows, escribir "PowerShell", Enter.
+   - Escribir (si la placa no está en COM4, cambiar el número):
+
+       $p = New-Object System.IO.Ports.SerialPort COM4,1200; $p.Open(); $p.Close()
+
+   - Qué debería ver: en unos segundos aparece en el Explorador una unidad
+     nueva llamada "RPI-RP2". Eso significa que la placa espera el programa.
+     (¿No sabe el número de COM? Administrador de dispositivos > Puertos
+     (COM y LPT) > "Dispositivo serie USB (COMx)".)
+
+2.4 Subir el programa
+   - Volver a abrir Arduino IDE con SOMA_ECG_GSR.ino.
+   - Herramientas > Puerto: elegir "UF2 Board" (o el puerto que aparezca).
+   - Presionar la flecha "Subir". Al final dice "Done" / "Subida completada"
+     y la unidad RPI-RP2 desaparece.
+
+2.5 Comprobar (opcional)
+   - Herramientas > Monitor serie, a 115200 baudios. Deben verse líneas
+     "ECG:..." muy seguidas, "GSR:..." 10 veces por segundo y al inicio
+     "# tinyGSR conectado (0x49)".
+   - CERRAR el Monitor serie antes de abrir SOMA (si no, SOMA no puede usar
+     el puerto).
+
+
+=====================================================================
+PASO 3. COLOCAR LOS ELECTRODOS
+=====================================================================
+Antes de colocar: el voluntario sentado, piel limpia y seca. Electrodos
+Ag/AgCl desechables.
+
+ECG (cable de 3 derivaciones, colores IEC):
+   - ROJO (RA):     hombro derecho, debajo de la clavícula.
+   - AMARILLO (LA): hombro izquierdo, debajo de la clavícula.
+   - VERDE (LL):    flanco izquierdo (costado, debajo de las costillas).
+GSR (tinyGSR):
+   - Palma de la mano NO dominante: un electrodo en la eminencia tenar (la
+     parte carnosa bajo el pulgar) y otro en la hipotenar (bajo el meñique).
+   - La mano descansa quieta, con la palma hacia arriba, sobre el muslo o
+     la mesa.
+Cables: que no crucen sobre el voluntario; la unidad queda sobre el escritorio.
+IMPORTANTE: después de pegar los electrodos, esperar 5 MINUTOS antes de
+iniciar el protocolo. Al principio el GSR baja solo mientras el gel humedece
+la piel; si se empieza antes, esa bajada se confunde con relajación.
+La mano del GSR debe quedar apoyada y totalmente quieta.
+
+
+=====================================================================
+PASO 4. LAPTOP SOLO A BATERÍA (seguridad del paciente)
+=====================================================================
+Durante la sesión, DESCONECTAR el cargador de la laptop. Si queda conectado,
+SOMA muestra "⚠ Cargador conectado" y el reporte PDF lo anota en rojo.
+Cargar la laptop antes de la sesión.
+
+
+=====================================================================
+PASO 5. ABRIR SOMA
+=====================================================================
+En la ventana negra (cmd) abierta en esta carpeta (ver Paso 1.2), escribir:
+
+       python main.py
+
+También se puede abrir main.py con IDLE (clic derecho > "Edit with IDLE")
+y presionar F5.
+
+Probar sin el equipo: en "Conexión del equipo" elegir
+"Modo demostración (ECG grabado)" y presionar "Iniciar demostración".
+Se reproduce un ECG grabado y un GSR SIMULADO (los primeros 8 s simulan un
+electrodo suelto, así se ve el aviso "sin contacto").
+
+
+=====================================================================
+PASO 6. CALIBRAR EL GSR (primera vez, al cambiar de tinyGSR o si se mueve
+        el trimpot; recomendable al inicio de cada día de pruebas)
+=====================================================================
+El tinyGSR v1 no mide microsiemens: SOMA mide un NIVEL en unidades relativas
+(u.r.) = voltaje SIN contacto - voltaje actual. La calibración mide ese
+voltaje "sin contacto".
+
+1. Conectar el HealthyPi (Paso 7.1), con la laptop a batería.
+2. Dejar los electrodos GSR enganchados al cable pero SIN tocar la piel
+   (que cuelguen en el aire, sin tocar la mesa ni los otros cables).
+3. Presionar "Calibrar GSR (electrodos sin tocar la piel)" > Aceptar.
+4. Esperar 10 s sin mover nada (abajo a la derecha se ve la cuenta regresiva).
+5. SOMA muestra la referencia (por ejemplo "1780 mV") y pregunta si se
+   guarda: Sí.
+   Debajo del botón queda escrito "GSR calibrado el ... · referencia ... mV".
+6. Colocar los electrodos en la palma. En la tarjeta GSR debe aparecer un
+   número MAYOR que 8 y la nota "media 5 s". Si dice "sin contacto",
+   revisar que los electrodos estén bien pegados.
+
+Si la calibración no es válida, SOMA explica por qué (lectura inestable,
+saturada, sin datos del tinyGSR). Corregir y repetir.
+La calibración se guarda en Documentos\SOMA\calibracion_gsr.json.
+
+
+=====================================================================
+PASO 7. EJECUTAR UNA SESIÓN
+=====================================================================
+7.1 Conectar
+   - Conectar el HealthyPi por USB. Presionar "Actualizar puertos", elegir
+     el puerto (en la laptop del grupo: COM4) y "Conectar HealthyPi".
+   - Elegir o escribir el código del voluntario (V01, V02...). El nombre es
+     opcional y se guarda APARTE, en voluntarios.csv; en los resultados solo
+     aparece el código.
+   - Comprobar abajo: "● Señal ECG adecuada" y la tarjeta GSR con un número.
+
+7.1b Guía de respiración para el paciente (recomendado)
+   - Presionar "Abrir guía para el paciente". Se abre una ventana aparte
+     que SOLO muestra cómo respirar (nunca la FC, la RMSSD ni el GSR).
+   - Ponerla en la pantalla que ve el paciente: un segundo monitor, o la
+     laptop girada hacia el paciente. F11 = pantalla completa, Esc = salir.
+     (Con una sola pantalla: el protocolo avanza solo; para volver a SOMA,
+     Alt+Tab.)
+   - ANTES de pegar los electrodos: elegir la técnica y presionar
+     "Practicar" (abajo a la derecha de la guía): 1 minuto para aprender
+     el ritmo.
+   - Durante la sesión la guía cambia sola: en línea base y recuperación
+     dice "Respira con normalidad"; en la técnica muestra el círculo
+     (crece = inhala, quieto = mantén, se achica = exhala) y la cuenta.
+   - Ritmos (se cambian en soma\config.py, GUIA_TECNICAS):
+       Respiración diafragmática: inhala 4 s, exhala 4 s, con el abdomen.
+       Respiración lenta guiada:  inhala 4 s, exhala 6 s (6 por minuto).
+       Respiración cuadrada:      inhala 4, mantén 4, exhala 4, mantén 4.
+       Mindfulness: sin ritmo; frases de atención que cambian cada 30 s.
+   - El ritmo usado queda anotado en el PDF y en resumen.csv.
+
+7.2 Modo manual (el psicólogo marca la técnica)
+   - Esperar al menos 60 s de línea base.
+   - Elegir la técnica y presionar "▶ Iniciar técnica".
+   - Al terminar, "■ Finalizar técnica". SOMA registra 60 s más (DESPUÉS) y
+     muestra el resumen antes / durante / después con el cambio en %.
+
+7.3 Protocolo estandarizado (para las pruebas con voluntarios)
+   - Marcar "Protocolo estandarizado (fases automáticas)". Por defecto:
+     3 min línea base / 5 min técnica / 3 min recuperación.
+   - Presionar "▶ Iniciar protocolo". SOMA cambia de fase solo (suena un
+     aviso) y muestra la cuenta regresiva arriba.
+
+7.4 Marcar eventos (en cualquier momento)
+   - Si el voluntario se pone ansioso, siente una emoción, se mueve, tose o
+     hay un ruido, presionar "⚑ Marcar evento" EN ESE MOMENTO.
+   - Se abre una ventanita para escribir qué pasó (opcional; el momento ya
+     quedó guardado al presionar el botón). Aceptar.
+   - En la gráfica del GSR aparece una línea punteada numerada. En el PDF
+     sale en el tacograma y en el GSR, más una hoja con la lista.
+   - Sirve para distinguir una respuesta emocional real del GSR de un
+     movimiento de la mano.
+
+7.5 Terminar
+   - "Exportar reporte PDF" (opcional, en cualquier momento).
+   - "Finalizar sesión": guarda todo y desconecta.
+
+Respuesta de relajación favorable: ↓ FC, ↑ RMSSD, ↓ GSR.
+
+
+=====================================================================
+PASO 8. DÓNDE QUEDAN LOS ARCHIVOS
+=====================================================================
+Documentos\SOMA\sesiones\sesion_V01_AAAAMMDD_HHMMSS\  (demo_... en modo demo)
+   ecg.csv                     ECG crudo y filtrado, con la fase de cada muestra
+   rr.csv                      intervalos R-R (ms) y si son válidos
+   gsr.csv                     GSR crudo (mV), nivel (u.r.) y contacto sí/no
+   resumen.csv                 FC, RMSSD y GSR antes / durante / después y Δ%
+   comparacion_detectores.csv  Pan-Tompkins vs. umbral
+   eventos.csv                 eventos marcados: tiempo, fase y descripción
+   tacograma.png               gráfica de los R-R
+   captura_interfaz.png        imagen de la pantalla al finalizar
+   reporte_SOMA.pdf            reporte (incluye el anexo de detectores)
+Documentos\SOMA\voluntarios.csv       código -> nombre (NO compartir)
+Documentos\SOMA\calibracion_gsr.json  calibración del GSR
+
+
+=====================================================================
+PROBLEMAS FRECUENTES
+=====================================================================
+- "El puerto COM4 está siendo usado por otro programa": cerrar el Monitor
+  serie de Arduino, OpenView u otra ventana de SOMA.
+- "Conectado, pero no llegan datos": la placa no tiene el firmware
+  SOMA_ECG_GSR. Repetir el Paso 2.
+- Tarjeta GSR "tinyGSR sin datos": revisar el cable Qwiic. Si persiste, en el
+  Monitor serie debe decir "# tinyGSR conectado (0x49)".
+- Tarjeta GSR "saturado": el voltaje llegó al límite del convertidor. No usar
+  esos datos; revisar el trimpot y recalibrar.
+- OpenView 3.3.2 NO funciona con esta placa: usar SOMA.
+
+
+=====================================================================
+OPCIONAL: CREAR SOMA.exe (PyInstaller)
+=====================================================================
+1. En la ventana negra (cmd) en esta carpeta:
+
+       python -m pip install pyinstaller
+
+2. Luego (todo en una línea):
+
+       python -m PyInstaller --noconfirm --windowed --name SOMA --add-data "datos_demo;datos_demo" main.py
+
+3. Esperar (1-3 minutos). El programa queda en la carpeta dist\SOMA\.
+   Abrir dist\SOMA\SOMA.exe con doble clic. Para llevarlo a otra laptop,
+   copiar TODA la carpeta dist\SOMA (no solo el .exe).
+4. Las sesiones se siguen guardando en Documentos\SOMA\sesiones\ de la
+   laptop donde se ejecute.
+(Este paso todavía no se ha probado; ver PRUEBAS.txt.)

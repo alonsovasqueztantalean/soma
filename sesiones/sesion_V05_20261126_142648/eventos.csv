@@ -1,0 +1,10 @@
+﻿evento,tiempo_s,tiempo_min,fase,descripcion
+1,40.2,0.67,registro,resp
+2,211.0,3.52,registro,anx
+3,304.4,5.07,antes_1,estres
+4,462.2,7.70,antes_1,fin estres
+5,562.4,9.37,tecnica_1,mov
+6,737.0,12.28,tecnica_1,mov
+7,789.0,13.15,despues_1,mov
+8,937.8,15.63,despues_1,anx
+9,951.9,15.86,despues_1,evento
